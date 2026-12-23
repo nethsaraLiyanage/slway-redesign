@@ -83,9 +83,10 @@ document.getElementById("year").textContent = new Date().getFullYear();
   const hero = document.querySelector(".hero");
   const media = document.querySelector(".hero__media");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  if (!reduced && finePointer) {
+  // React to real mouse movement rather than trusting (hover/pointer) media
+  // queries, which some Linux/touchscreen-laptop browsers misreport.
+  if (!reduced) {
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     const tick = () => {
       x += (tx - x) * 0.08; // ease toward the pointer
@@ -97,6 +98,8 @@ document.getElementById("year").textContent = new Date().getFullYear();
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      document.documentElement.classList.add("has-mouse");
       const r = media.getBoundingClientRect();
       tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
       ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));

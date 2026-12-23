@@ -143,10 +143,10 @@ p { margin: 0; }
 .bottle:focus-visible { outline: none; }
 
 /* Touch screens: gentle idle float instead of mouse parallax */
-@media (hover: none) {
-  .bottle img { animation: float 5s ease-in-out infinite; animation-delay: var(--delay); }
-}
-@keyframes float { 50% { transform: translateY(-10px); } }
+/* Idle float until a mouse is detected (uses `translate`, so it never fights the hover `transform`) */
+.bottle img { animation: float 5s ease-in-out infinite; animation-delay: var(--delay); }
+.has-mouse .bottle img { animation: none; }
+@keyframes float { 50% { translate: 0 -10px; } }
 @media (prefers-reduced-motion: reduce) {
   .stage, .bottle { transform: none; translate: none; }
   .bottle img { animation: none; transition: none; }
