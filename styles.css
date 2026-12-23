@@ -99,9 +99,9 @@ p { margin: 0; }
 .hero__lede { margin-top: clamp(14px, 2.4svh, 22px); max-width: 32ch; font-size: clamp(17px, 1.5vw, 20px); color: rgba(255,255,255,.78); }
 .hero__ctas { margin-top: clamp(18px, 3svh, 28px); display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
 
-.hero__media { position: relative; margin: 0; display: grid; place-items: end center; height: 100%; }
+.hero__media { position: relative; margin: 0; display: grid; place-items: end center; height: 100%; perspective: 1200px; --mx: 0; --my: 0; }
 .hero__media::before { /* soft glow of oil in light */
-  content: ""; position: absolute; left: 50%; bottom: 6%; translate: -50% 0;
+  content: ""; position: absolute; left: calc(50% + var(--mx) * 60px); bottom: calc(6% - var(--my) * 40px); translate: -50% 0;
   width: min(118%, 560px); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(243,240,224,.30) 0%, rgba(147,210,67,.10) 45%, transparent 70%);
 }
@@ -110,7 +110,51 @@ p { margin: 0; }
   width: 70%; height: 36px; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0,0,0,.35), transparent);
 }
-.hero__media img { position: relative; z-index: 1; max-height: min(52svh, 520px); width: auto; }
+
+/* Interactive bottles: parallax depth on mouse, lift + price on hover */
+.stage {
+  position: relative; z-index: 1;
+  height: min(52svh, 520px); aspect-ratio: 723 / 1077;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--mx) * 7deg)) rotateX(calc(var(--my) * -5deg));
+}
+.bottle {
+  position: absolute; bottom: 0; left: var(--l); width: var(--w); z-index: var(--z);
+  padding: 0; border: 0; background: none; cursor: pointer;
+  translate: calc(var(--mx) * var(--d) * 18px) calc(var(--my) * var(--d) * 10px);
+}
+.bottle img {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,.28));
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s;
+}
+.bottle:hover img,
+.bottle:focus-visible img { transform: translateY(-16px) rotate(-2deg); filter: drop-shadow(0 30px 24px rgba(0,0,0,.35)) brightness(1.06); }
+.stage:hover .bottle:not(:hover) img { filter: drop-shadow(0 18px 18px rgba(0,0,0,.28)) brightness(.8) saturate(.85); }
+.bottle__tip {
+  position: absolute; left: 50%; top: -6px; translate: -50% 0; white-space: nowrap;
+  background: var(--lime); color: var(--green-deep); border-radius: 999px; padding: 6px 12px;
+  font: 800 14px/1 var(--display); letter-spacing: -.01em;
+  opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .35s; pointer-events: none;
+}
+.bottle__tip em { font-style: normal; font-weight: 500; margin-left: 4px; }
+.bottle:hover .bottle__tip,
+.bottle:focus-visible .bottle__tip { opacity: 1; transform: translateY(-14px); }
+.bottle:focus-visible { outline: none; }
+
+/* Touch screens: gentle idle float instead of mouse parallax */
+@media (hover: none) {
+  .bottle img { animation: float 5s ease-in-out infinite; animation-delay: var(--delay); }
+}
+@keyframes float { 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .stage, .bottle { transform: none; translate: none; }
+  .bottle img { animation: none; transition: none; }
+}
+
+/* Product card pulse when a hero bottle is clicked */
+.product.is-pulse { animation: pulse 1.2s ease; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(147,210,67,0); } 30% { box-shadow: 0 0 0 8px rgba(147,210,67,.55); } }
 .hero__badge {
   position: absolute; z-index: 2; right: 0; top: 12%;
   display: flex; gap: 12px; align-items: center;
@@ -280,7 +324,7 @@ p { margin: 0; }
   .hero__grid { grid-template-columns: 1fr; }
   .hero { min-height: 0; }
   .hero__title { font-size: clamp(52px, 15vw, 96px); }
-  .hero__media img { max-height: 380px; }
+  .stage { height: 380px; }
   .hero__badge { top: auto; bottom: 8%; right: 0; }
   .hero__foot { grid-template-columns: 1fr; }
   .facts { grid-template-columns: repeat(2, 1fr); gap: 18px 0; }

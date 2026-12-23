@@ -78,6 +78,45 @@ function render() {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
+/* ---------- Hero bottles: follow the mouse, click to jump to product ---------- */
+(function heroBottles() {
+  const hero = document.querySelector(".hero");
+  const media = document.querySelector(".hero__media");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  if (!reduced && finePointer) {
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08; // ease toward the pointer
+      y += (ty - y) * 0.08;
+      media.style.setProperty("--mx", x.toFixed(4));
+      media.style.setProperty("--my", y.toFixed(4));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    hero.addEventListener("pointermove", (e) => {
+      const r = media.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
+      kick();
+    });
+    hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; kick(); });
+  }
+
+  document.querySelectorAll(".bottle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = document.querySelector(`.product[data-id="${btn.dataset.target}"]`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      card.classList.remove("is-pulse");
+      void card.offsetWidth; // restart the animation
+      card.classList.add("is-pulse");
+    });
+  });
+})();
+
 /* ---------- Reveal on scroll ---------- */
 if ("IntersectionObserver" in window) {
   const targets = document.querySelectorAll(".section__head, .product, .step, .timeline li, .gallery__grid img, .visit__map");
